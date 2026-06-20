@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-layout">
+  <section class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">VW</div>
+
+      <div>
+        <div class="auth-title">VerifyWise</div>
+        <div class="auth-subtitle">Create your account</div>
+      </div>
+    </div>
+
+    <div class="auth-hero">
+      <h1 class="auth-heading">
+        Start your verification workspace.
+      </h1>
+
+      <p class="auth-text">
+        Register to save verification history, review previous checks,
+        and generate PDF reports for your company legitimacy assessment.
+      </p>
+
+      <div class="auth-badges">
+        <span class="tag tag-neutral">History</span>
+        <span class="tag tag-neutral">PDF Report</span>
+        <span class="tag tag-neutral">Evidence Tracking</span>
+      </div>
+
+      <div class="auth-note">
+        <strong>Security:</strong>
+        Use a password with at least 8 characters.
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>Create Account</h2>
+
+        <p class="muted">
+          Register to start using VerifyWise.
+        </p>
+      </div>
+
+      <form method="POST" class="form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Email</label>
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="you@example.com"
+        >
+
+        <label>Password</label>
+        <input
+          name="password"
+          type="password"
+          required
+          placeholder="Minimum 8 characters"
+        >
+
+        <label>Confirm Password</label>
+        <input
+          name="password2"
+          type="password"
+          required
+          placeholder="Re-enter password"
+        >
+
+        <div class="captcha-box">
+          <div>
+            <div class="captcha-label">CAPTCHA</div>
+            <div class="captcha-help">Case-sensitive verification</div>
+          </div>
+
+          <div class="captcha-value">
+            {{ captcha_q }}
+          </div>
+        </div>
+
+        <input
+          name="captcha"
+          type="text"
+          required
+          placeholder="Enter CAPTCHA"
+          autocomplete="off"
+        >
+
+        <button type="submit" class="btn-primary">
+          Register
+        </button>
+
+        <div class="auth-footer">
+          <span class="muted">Already have an account?</span>
+          <a href="{{ url_for('login') }}">Login</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="auth-mini">
+      © VerifyWise • Company Legitimacy Verification
+    </div>
+  </section>
+</div>
+
+{% endblock %}

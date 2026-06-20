@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="dash-hero">
+  <div>
+    <h1 class="title">Dashboard</h1>
+    <p class="subtitle">
+      Welcome, <b>{{ email }}</b>. Verify companies faster with OSINT + DSS.
+    </p>
+  </div>
+
+  <div class="dash-badges">
+    <span class="chip">DSS Scoring</span>
+    <span class="chip">Whitelist / Blacklist</span>
+    <span class="chip">Evidence by Source</span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Verify Company</h2>
+    <div class="meta">Paste company name / LinkedIn / Google business link</div>
+  </div>
+
+  <form method="post" action="{{ url_for('verify') }}" class="form wide">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+
+    <label>Search</label>
+
+    <div class="search-row">
+      <input
+        name="query"
+        type="text"
+        required
+        placeholder="e.g. Tesla Sdn Bhd OR https://www.linkedin.com/company/... OR https://maps.app.goo.gl/..."
+      />
+
+      <button type="submit" class="btn btn-primary btn-glow">
+        Verify Now
+      </button>
+    </div>
+
+    <p class="muted small" style="margin-top:10px;">
+      Tip: Paste LinkedIn company page link OR Google Maps / Google business link for better evidence.
+    </p>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Recent History</h2>
+    <div class="meta">Your latest verifications</div>
+  </div>
+
+  {% if history and history|length > 0 %}
+    <div class="history-grid">
+      {% for h in history %}
+
+        {% set raw_status = h["status"] if h["status"] else "Needs Review" %}
+        {% set status_class = raw_status|lower|replace(" ", "-") %}
+        {% set score = h["final_score"] if h["final_score"] is not none and h["final_score"] != "" else "N/A" %}
+        {% set confidence = h["confidence"] if h["confidence"] is not none and h["confidence"] != "" else "N/A" %}
+
+        <div class="history-item">
+          <div class="history-top">
+            <div>
+              <div class="history-q">
+                {{ h["query_raw"] if h["query_raw"] else "Unknown Query" }}
+              </div>
+
+              <div class="muted small" style="margin-top:6px;">
+                {{ h["created_at"] if h["created_at"] else "No date recorded" }}
+              </div>
+            </div>
+
+            <span class="pill {{ status_class }}">
+              {{ raw_status }}
+            </span>
+          </div>
+
+          <div class="history-mid">
+            <div class="mini">
+              <div class="mini-k">Score</div>
+              <div class="mini-v">
+                {% if score == "N/A" %}
+                  N/A
+                {% else %}
+                  {{ score }}/100
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mini">
+              <div class="mini-k">Confidence</div>
+              <div class="mini-v">
+                {% if confidence == "N/A" %}
+                  N/A
+                {% else %}
+                  {{ confidence }}%
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <a class="btn btn-soft" href="{{ url_for('result', verification_id=h['id']) }}">
+              Open Result →
+            </a>
+          </div>
+        </div>
+
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No verifications yet.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>VerifyWise</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+  <!-- Background decorative blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- =========================
+         TOP NAVIGATION BAR
+    ========================== -->
+    <header class="topbar">
+      <div class="topbar-inner">
+
+        <!-- BRAND -->
+        <a class="brand"
+           href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('login') }}">
+          <span class="brand-mark">VW</span>
+          <span class="brand-text">
+            <span class="brand-name">VerifyWise</span>
+            <span class="brand-sub">OSINT Company Verification</span>
+          </span>
+        </a>
+
+        <!-- NAVIGATION -->
+        <nav class="nav">
+          {% if current_user.is_authenticated %}
+            <a class="nav-link nav-pill"
+               href="{{ url_for('dashboard') }}">
+                Dashboard
+            </a>
+
+            <a class="nav-link nav-pill nav-danger"
+               href="{{ url_for('logout') }}">
+                Logout
+            </a>
+          {% else %}
+            <a class="nav-link nav-pill"
+               href="{{ url_for('login') }}">
+               🔑 Login
+            </a>
+
+            <a class="nav-link nav-pill nav-cta"
+               href="{{ url_for('register') }}">
+               ✨ Register
+            </a>
+          {% endif %}
+        </nav>
+
+      </div>
+    </header>
+
+    <!-- =========================
+         MAIN CONTAINER
+    ========================== -->
+    <div class="container">
+
+      <!-- FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-wrap">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ category }}">
+                <span class="flash-dot"></span>
+                <div class="flash-msg">{{ msg }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- PAGE CONTENT -->
+      <main class="page">
+        {% block content %}
+        {% endblock %}
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <span>© VerifyWise</span>
+        <span class="footer-dot">•</span>
+        <span class="muted">Cybersecurity FYP — OSINT + DSS</span>
+      </footer>
+
+    </div>
+  </div>
+
+</body>
+</html>

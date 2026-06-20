@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="page-head premium-head">
+  <div class="page-head-left">
+    <h1 class="title">Company Verification Report</h1>
+    <p class="subtitle">
+      A structured company legitimacy check for jobseekers using OSINT and DSS scoring.
+    </p>
+  </div>
+
+  <div class="page-head-right">
+    <div class="badge big {{ auto_badge.class }}">
+      <span class="badge-txt">{{ auto_badge.text }}</span>
+    </div>
+    <div class="meta">Confidence Level: <b>{{ score_breakdown.confidence }}</b></div>
+  </div>
+</section>
+
+<section class="card glass">
+  <div class="card-head">
+    <h2 class="card-title">Verification Summary</h2>
+
+    <div class="card-actions">
+      <a class="btn btn-primary btn-glow" href="{{ url_for('result_pdf', verification_id=ver['id']) }}">
+        Download PDF Report
+      </a>
+    </div>
+  </div>
+
+  <div class="score-grid">
+    <div class="score-main">
+      <div class="score-ring {{ ver['status']|lower }}">
+        <div class="score-ring-inner">
+          <div class="score-num">{{ ver["legitimacy_score"] }}</div>
+          <div class="score-den">/100</div>
+        </div>
+      </div>
+
+      <div class="score-main-text">
+        <div class="muted">Risk Level</div>
+        <div class="pill pill-lg {{ ver['status']|lower }}">{{ ver["status"] }}</div>
+
+        <div class="muted" style="margin-top:12px;">System Verdict</div>
+        <div class="verdict">{{ ver["verdict"] }}</div>
+
+        <p class="muted small" style="margin-top:10px; line-height:1.5;">
+          This result helps jobseekers decide whether the company looks reliable, needs further checking, or appears risky.
+        </p>
+      </div>
+    </div>
+
+    <div class="score-side">
+      <div class="mini">
+        <div class="mini-k">Total Score</div>
+        <div class="mini-v">{{ score_breakdown.total }}/100</div>
+      </div>
+
+      <div class="mini">
+        <div class="mini-k">Last Verified</div>
+        <div class="mini-v">{{ ver["created_at"] }}</div>
+      </div>
+
+      <div class="mini">
+        <div class="mini-k">Company Status</div>
+        <div class="mini-v">{{ ver["exists_status"] or "UNKNOWN" }}</div>
+      </div>
+
+      <div class="mini">
+        <div class="mini-k">Confidence Level</div>
+        <div class="mini-v">{{ score_breakdown.confidence }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Quick Overview</h2>
+    <div class="meta">Important details for quick decision-making</div>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-card">
+      <div class="quick-label">Company Name</div>
+      <div class="quick-value">{{ ver["company_name"] or ver["query_raw"] }}</div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-label">Company Exists</div>
+      <div class="quick-value">{{ ver["exists_status"] or "UNKNOWN" }}</div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-label">Address Scope</div>
+      <div class="quick-value">{{ ver["address_scope"] or "UNKNOWN" }}</div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-label">Domain Age</div>
+      <div class="quick-value">{{ ver["domain_age_text"] or "Unknown" }}</div>
+    </div>
+
+    <div class="quick-card wide">
+      <div class="quick-label">Detected Address</div>
+      <div class="quick-value small-value">
+        {% if ver["address_selected"] %}
+          {{ ver["address_selected"] }}
+        {% else %}
+          Not available
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-label">Recommended Action</div>
+      <div class="quick-value">
+        {% if ver["legitimacy_score"] >= 80 %}
+          Safe to proceed
+        {% elif ver["legitimacy_score"] >= 50 %}
+          Review manually
+        {% else %}
+          Avoid or verify further
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Whitelist / Blacklist Decision</h2>
+    <div class="meta">System classification based on available indicators</div>
+  </div>
+
+  <div class="decision-box {{ auto_badge.class }}">
+    <div>
+      <div class="decision-label">Current Status</div>
+      <div class="decision-value">{{ auto_section.status_line }}</div>
+    </div>
+
+    <div class="decision-note">
+      {{ auto_section.summary }}
+    </div>
+  </div>
+
+  {% if auto_section.match_line %}
+    <p class="muted small" style="margin-top:10px;">{{ auto_section.match_line }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Key Indicators</h2>
+    <div class="meta">Main factors considered by the system</div>
+  </div>
+
+  <div class="indicator-grid">
+    {% for b in auto_section.bullets %}
+      <div class="indicator-item">
+        <span class="indicator-dot"></span>
+        <span>{{ b }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Evidence by Source</h2>
+    <div class="meta">Source-level checking result</div>
+  </div>
+
+  <div class="evidence-table">
+    <div class="evidence-row evidence-header">
+      <div>Source</div>
+      <div>Status</div>
+      <div>Details</div>
+      <div>Link</div>
+    </div>
+
+    {% for ev in evidence_panels %}
+      <div class="evidence-row">
+        <div class="e-source">{{ ev["name"] }}</div>
+
+        <div>
+          {% if ev["found"] %}
+            <span class="pill trusted">Found</span>
+          {% else %}
+            <span class="pill critical">Not Found</span>
+          {% endif %}
+        </div>
+
+        <div class="e-detail">
+          {% if ev["items"] and (ev["items"]|length > 0) %}
+            {% for it in ev["items"][:2] %}
+              <div><b>{{ it["k"] }}:</b> {{ it["v"] }}</div>
+            {% endfor %}
+          {% else %}
+            <span class="muted">No details available</span>
+          {% endif %}
+        </div>
+
+        <div>
+          {% if ev["url"] %}
+            <a class="link" href="{{ ev["url"] }}" target="_blank" rel="noopener">Open</a>
+          {% else %}
+            <span class="muted">-</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Score Breakdown</h2>
+    <div class="meta">How the score was formed</div>
+  </div>
+
+  <div class="break-grid">
+    <div class="mini">
+      <div class="mini-k">Total Score</div>
+      <div class="mini-v">{{ score_breakdown.total }}/100</div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-k">Confidence Level</div>
+      <div class="mini-v">{{ score_breakdown.confidence }}</div>
+    </div>
+  </div>
+
+  <div class="score-break-list">
+    {% for row in score_breakdown.rows %}
+      <div class="score-break-row">
+        <span>{{ row.label }}</span>
+        <b>{{ row.points }}</b>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Manual Verification Links</h2>
+    <div class="meta">Use these links only if further checking is needed</div>
+  </div>
+
+  <ul class="link-list">
+    {% for g in google_links %}
+      <li>
+        <span class="link-title">{{ g.title }}</span>
+        <a class="link" href="{{ g.url }}" target="_blank" rel="noopener">Open</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Review Platforms</h2>
+    <div class="meta">External review checks</div>
+  </div>
+
+  <div class="grid-2">
+    {% for r in reviews %}
+      {% if r.platform != "ScamAdviser" %}
+        <div class="panel soft review-panel">
+          <div class="panel-title">{{ r.platform }}</div>
+          <div class="muted small" style="margin-top:6px;">
+            Open this platform to check employee or public feedback.
+          </div>
+          <div style="margin-top:12px;">
+            <a class="btn btn-soft" href="{{ r.url }}" target="_blank" rel="noopener">Open Review Platform</a>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Official Portals</h2>
+    <div class="meta">For additional manual confirmation</div>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="{{ ver['ssm_link'] or 'https://www.ssm.com.my' }}" target="_blank" rel="noopener">Open SSM</a>
+    <a class="btn" href="{{ ver['pdrm_link'] or 'https://semakmule.rmp.gov.my' }}" target="_blank" rel="noopener">Open PDRM Semak Mule</a>
+  </div>
+</section>
+
+{% endblock %}
+ 
+

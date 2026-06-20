@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-layout">
+  <section class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">VW</div>
+      <div>
+        <div class="auth-title">VerifyWise</div>
+        <div class="auth-subtitle">OSINT Company Verification System</div>
+      </div>
+    </div>
+
+    <div class="auth-hero">
+      <h1 class="auth-heading">Make safer company checks before applying.</h1>
+
+      <p class="auth-text">
+        VerifyWise helps jobseekers review company legitimacy using public OSINT indicators,
+        scoring logic, and source-level evidence.
+      </p>
+
+      <div class="auth-badges">
+        <span class="tag tag-neutral">DSS Score</span>
+        <span class="tag tag-neutral">Risk Level</span>
+        <span class="tag tag-neutral">Evidence Summary</span>
+      </div>
+
+      <div class="auth-features">
+        <div class="feature-row">
+          <div class="dot dot-success"></div>
+          <div>
+            <div class="feature-title">Simple verdict</div>
+            <div class="feature-desc">
+              See whether a company is trusted, needs review, or risky.
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="dot dot-info"></div>
+          <div>
+            <div class="feature-title">Public source checking</div>
+            <div class="feature-desc">
+              Uses OSINT signals such as WHOIS, GLEIF, OSM, LinkedIn, and Google links.
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="dot dot-warning"></div>
+          <div>
+            <div class="feature-title">Manual verification supported</div>
+            <div class="feature-desc">
+              The system provides direct links for further checking when needed.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-note">
+        <strong>Note:</strong>
+        VerifyWise supports decision-making. It does not replace official company verification.
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>Login</h2>
+        <p class="muted">
+          Access your dashboard and verification history.
+        </p>
+      </div>
+
+      <form method="POST" class="form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Email</label>
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="you@example.com"
+        >
+
+        <label>Password</label>
+        <input
+          name="password"
+          type="password"
+          required
+          placeholder="Enter password"
+        >
+
+        <div class="captcha-box">
+          <div>
+            <div class="captcha-label">CAPTCHA</div>
+            <div class="captcha-help">Case-sensitive verification</div>
+          </div>
+
+          <div class="captcha-value">
+            {{ captcha_q }}
+          </div>
+        </div>
+
+        <input
+          name="captcha"
+          type="text"
+          required
+          placeholder="Enter CAPTCHA"
+          autocomplete="off"
+        >
+
+        <label class="checkbox">
+          <input type="checkbox" name="remember">
+          Remember me
+        </label>
+
+        <button type="submit" class="btn-primary">
+          Login
+        </button>
+
+        <div class="auth-footer">
+          <span class="muted">No account?</span>
+          <a href="{{ url_for('register') }}">Create one</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="auth-mini">
+      © VerifyWise • Company Legitimacy Verification
+    </div>
+  </section>
+</div>
+
+{% endblock %}
